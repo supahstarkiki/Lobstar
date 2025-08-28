@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pokémon Flip Card</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    /* Background with overlay */
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #2a75bb 0%, #ffcb05 100%), 
+                  url("https://i.pinimg.com/736x/17/47/9d/17479d7f5e33e6d841ed7e8d7f3e0a3c.jpg") no-repeat center center/cover;
+      background-blend-mode: overlay;
+      position: relative;
+      font-family: 'Press Start 2P', cursive, Arial, sans-serif;
+    }
+
+    .wrapper {
+      text-align: center;
+      z-index: 1;
+      width: 100%;
+      max-width: 95%;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    h2, p {
+      color: #ffcb05;
+      text-shadow: 2px 2px 4px #2a75bb;
+      margin: 20px 10px;
+      font-size: clamp(12px, 4vw, 20px);
+      line-height: 1.6;
+    }
+
+    /* Card container */
+    .card-container {
+      perspective: 1000px;
+      display: inline-block;
+      margin: 20px 0;
+    }
+
+    .card {
+      width: clamp(200px, 60vw, 300px);
+      height: clamp(280px, 84vw, 420px);
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.8s;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(255,203,5,0.8);
+      border-radius: 12px;
+      margin: 0 auto;
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card-front {
+      background: #2a75bb url("https://i.imgur.com/KYdw3Nu.png") no-repeat center center/cover;
+      border: 8px solid #ffcb05;
+      box-sizing: border-box;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background:white url("https://i.imgur.com/qD0mOtn.png") no-repeat center center/cover;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 15px;
+      text-align: center;
+    }
+
+    /* Button */
+    .flip-btn {
+      margin-top: 20px;
+      padding: 12px 20px;
+      font-size: clamp(12px, 3vw, 16px);
+      color: white;
+      background: #2a75bb;
+      border: 2px solid #ffcb05;
+      border-radius: 8px;
+      cursor: pointer;
+      animation: pulse 1.5s infinite;
+      z-index: 1;
+      font-family: 'Press Start 2P', cursive, Arial, sans-serif;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Hearts animation */
+    .hearts {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .heart {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ffcb05"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>') no-repeat center center/contain;
+      opacity: 0;
+    }
+
+    /* Mobile-specific adjustments */
+    @media (max-width: 480px) {
+      body {
+        justify-content: flex-start;
+        padding-top: 20px;
+      }
+      
+      h2, p {
+        margin: 15px 5px;
+      }
+      
+      .card {
+        box-shadow: 0 0 15px rgba(255,203,5,0.8);
+      }
+    }
+
+    /* Fallback font setup */
+    @font-face {
+      font-family: 'PixelFont';
+      src: local('Arial');
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <h2>Happy Monthsary, Trainer!</h2>
+    
+    <div class="card-container">
+      <div class="card" id="card">
+        <div class="card-face card-front"></div>
+        <div class="card-face card-back"></div>
+      </div>
+    </div>
+
+    <p>This rare card is too powerful but I'll trade it for your kiss!</p>
+    <button class="flip-btn" onclick="flipCard()">Tap to Flip</button>
+  </div>
+
+  <div class="hearts" id="hearts"></div>
+
+  <script>
+    const card = document.getElementById("card");
+    const heartsContainer = document.getElementById("hearts");
+
+    function flipCard() {
+      card.classList.toggle("is-flipped");
+      createHearts();
+    }
+
+    // Allow tapping the card itself
+    card.addEventListener("click", flipCard);
+
+    // Create floating hearts animation
+    function createHearts() {
+      // Clear previous hearts
+      heartsContainer.innerHTML = '';
+      
+      // Create new hearts
+      for (let i = 0; i < 15; i++) {
+        const heart = document.createElement('div');
+        heart.classList.add('heart');
+        heartsContainer.appendChild(heart);
+        
+        // Random positions
+        const startPositionX = Math.random() * 100;
+        const startPositionY = Math.random() * 100;
+        
+        // Random animation delay
+        const delay = Math.random() * 0.5;
+        
+        // Set initial position and animation
+        heart.style.left = `${startPositionX}%`;
+        heart.style.top = `${startPositionY}%`;
+        heart.style.animation = `
+          floatUp 4s ease-in-out ${delay}s infinite,
+          fade 4s ease-in-out ${delay}s infinite
+        `;
+      }
+    }
+
+    // Add keyframe animations for hearts via JavaScript
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes floatUp {
+        0% { transform: translateY(0) rotate(0deg); }
+        100% { transform: translateY(-100vh) rotate(360deg); }
+      }
+      
+      @keyframes fade {
+        0%, 100% { opacity: 0; }
+        5%, 90% { opacity: 1; }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Initialize with some hearts
+    createHearts();
+  </script>
+</body>
+</html>
